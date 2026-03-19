@@ -16,9 +16,21 @@ import UltimasMovimentacoes from "../components/UltimasMovimentacoes";
 //   listarProdutos,
 //   obterDashboard,
 // } from "../services/estoqueApi";
-import { listarProdutos, obterDashboard, criarProduto, editarProduto, excluirProduto } from "../services/produtos";
-import { listarMovimentacoes, criarMovimentacao } from "../services/movimentacoes";
-import { getApiErrorMessage } from "../services/errors";
+
+// import { listarProdutos, obterDashboard, criarProduto, editarProduto, excluirProduto } from "../services/produtos";
+// import { listarMovimentacoes, criarMovimentacao } from "../services/movimentacoes";
+// import { getApiErrorMessage } from "../services/errors";
+import {
+  listarProdutos,
+  obterDashboard,
+  criarProduto,
+  editarProduto,
+  excluirProduto,
+  listarMovimentacoes,
+  criarMovimentacao,
+  getApiErrorMessage,
+} from "../services";
+
 import type {
   DashboardResumo,
   Movimentacao,
