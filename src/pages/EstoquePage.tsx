@@ -6,16 +6,19 @@ import MovimentacaoForm from "../components/MovimentacaoForm";
 import ProdutoForm from "../components/ProdutoForm";
 import ProdutoTable from "../components/ProdutoTable";
 import UltimasMovimentacoes from "../components/UltimasMovimentacoes";
-import {
-  criarMovimentacao,
-  criarProduto,
-  editarProduto,
-  excluirProduto,
-  getApiErrorMessage,
-  listarMovimentacoes,
-  listarProdutos,
-  obterDashboard,
-} from "../services/estoqueApi";
+// import {
+//   criarMovimentacao,
+//   criarProduto,
+//   editarProduto,
+//   excluirProduto,
+//   getApiErrorMessage,
+//   listarMovimentacoes,
+//   listarProdutos,
+//   obterDashboard,
+// } from "../services/estoqueApi";
+import { listarProdutos, obterDashboard, criarProduto, editarProduto, excluirProduto } from "../services/produtos";
+import { listarMovimentacoes, criarMovimentacao } from "../services/movimentacoes";
+import { getApiErrorMessage } from "../services/errors";
 import type {
   DashboardResumo,
   Movimentacao,

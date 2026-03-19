@@ -1,7 +1,13 @@
 import ky from "ky";
 
+const apiUrl = import.meta.env.VITE_API_URL;
+
+if (!apiUrl) {
+  throw new Error("VITE_API_URL não foi definida no arquivo .env");
+}
+console.log("API URL:", import.meta.env.VITE_API_URL);
 export const api = ky.create({
-  baseUrl: "http://127.0.0.1:8000/api/",
+  prefixUrl: apiUrl,
   headers: {
     "Content-Type": "application/json",
   },
