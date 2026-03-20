@@ -1,4 +1,6 @@
 import type { Produto } from "../types/estoque";
+import { Button } from "../components/ui/Button";
+
 
 interface ProdutoTableProps {
   produtos: Produto[];
@@ -96,21 +98,12 @@ export default function ProdutoTable({
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex justify-end gap-2">
-                      <button
-                        type="button"
-                        onClick={() => onEditar(produto)}
-                        className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-medium hover:bg-slate-50"
-                      >
+                      <Button variant="outline" size="sm" onClick={() => onEditar(produto)}>
                         Editar
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => onExcluir(produto.id)}
-                        className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-medium hover:bg-slate-50"
-                      >
+                      </Button>
+                      <Button variant="danger" size="sm" onClick={() => onExcluir(produto.id)}>
                         Excluir
-                      </button>
+                      </Button>
                     </div>
                   </td>
                 </tr>
