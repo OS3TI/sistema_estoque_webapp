@@ -1,24 +1,33 @@
+import { AppBar, Toolbar, Container, Box, Typography, Button } from "@mui/material";
+
 interface HeaderProps {
   onNovoProduto: () => void;
 }
 
 export default function Header({ onNovoProduto }: HeaderProps) {
-  return (
-    <header className="border-b border-slate-200 bg-white">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-        <div>
-          <p className="text-sm font-medium text-slate-500">Django + React TS</p>
-          <h1 className="text-2xl font-bold tracking-tight">Mini Sistema de Estoque</h1>
-        </div>
+    return (
+        <AppBar position="static" color="inherit" elevation={0} sx={{ borderBottom: '1', borderColor: "divider"}}>
+            <Container maxWidth="xl">
+                <Toolbar disableGutters sx={{ py: 1.5, display: "flex", justifyContent: "space-between" }}>
+                    <Box>
+                        <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 500 }}>
+                            Django + React TS
+                        </Typography>
+                        <Typography variant="h6"  sx={{ fontWeight: 700, letterSpacing: 0.2 }}>
+                            Mini Sistema de Estoque
+                        </Typography>
+                    </Box>
 
-        <button
-          type="button"
-          onClick={onNovoProduto}
-          className="rounded-2xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:opacity-90"
-        >
-          + Cadastrar produto
-        </button>
-      </div>
-    </header>
-  );
+                    <Button
+                        variant="contained"
+                        color="primary"
+                        onClick={onNovoProduto}
+                        sx={{ borderRadius: 2.5, px: 2.5, py: 1, textTransform: "none", fontWeight: 600 }}
+                    >
+                        + Cadastrar produto
+                    </Button>
+                </Toolbar>
+            </Container>
+        </AppBar>
+    )
 }
