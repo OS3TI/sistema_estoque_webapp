@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useCallback } from "react";
+import { Box, Grid, Paper, Typography, Alert } from "@mui/material";
 import AlertasEstoque from "../components/AlertasEstoque";
 import DashboardCards from "../components/DashboardCards";
 import Header from "../components/Header";
@@ -6,20 +7,6 @@ import MovimentacaoForm from "../components/MovimentacaoForm";
 import ProdutoForm from "../components/ProdutoForm";
 import ProdutoTable from "../components/ProdutoTable";
 import UltimasMovimentacoes from "../components/UltimasMovimentacoes";
-// import {
-//   criarMovimentacao,
-//   criarProduto,
-//   editarProduto,
-//   excluirProduto,
-//   getApiErrorMessage,
-//   listarMovimentacoes,
-//   listarProdutos,
-//   obterDashboard,
-// } from "../services/estoqueApi";
-
-// import { listarProdutos, obterDashboard, criarProduto, editarProduto, excluirProduto } from "../services/produtos";
-// import { listarMovimentacoes, criarMovimentacao } from "../services/movimentacoes";
-// import { getApiErrorMessage } from "../services/errors";
 import {
   listarProdutos,
   obterDashboard,
@@ -30,6 +17,7 @@ import {
   criarMovimentacao,
   getApiErrorMessage,
 } from "../services";
+import { Container } from "../components/layouts/Container";
 
 import type {
   DashboardResumo,
@@ -58,7 +46,7 @@ export default function EstoquePage() {
   const [mensagem, setMensagem] = useState("");
   const [erro, setErro] = useState("");
 
-  async function carregarTudo() {
+  const carregarTudo = useCallback(async () => {
     setLoading(true);
     setErro("");
 
@@ -87,12 +75,11 @@ export default function EstoquePage() {
     } finally {
       setLoading(false);
     }
-  }
+  }, [busca, filtroStatus]);
 
   useEffect(() => {
-    carregarTudo();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [busca, filtroStatus]);
+    void carregarTudo();
+  }, [carregarTudo]);
 
   async function handleSalvarProduto(data: ProdutoPayload) {
     setErro("");
@@ -161,73 +148,77 @@ export default function EstoquePage() {
   }, [produtos]);
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-900">
+    <Box sx={{ minHeight: "100vh", bgcolor: "background.default", color: "text.primary" }}>
       <Header onNovoProduto={handleNovoProduto} />
 
-      <main className="mx-auto grid max-w-7xl gap-6 px-6 py-6 lg:grid-cols-12">
-        <DashboardCards dashboard={dashboard} />
+      <Container as="main" busy={loading}>
+        <Grid container spacing={2}>
+          <Grid item xs={12}>
+            <DashboardCards dashboard={dashboard} />
+          </Grid>
 
-        {(erro || mensagem) && (
-          <section className="lg:col-span-12">
-            {erro && (
-              <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-                {erro}
-              </div>
-            )}
+          {(erro || mensagem) && (
+            <Grid item xs={12} aria-live="polite">
+              {erro && (
+                <Alert severity="error" variant="outlined" role="alert">
+                  {erro}
+                </Alert>
+              )}
+              {!erro && mensagem && (
+                <Alert severity="success" variant="outlined" role="status">
+                  {mensagem}
+                </Alert>
+              )}
+            </Grid>
+          )}
 
-            {!erro && mensagem && (
-              <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-                {mensagem}
-              </div>
-            )}
-          </section>
-        )}
-
-        {loading ? (
-          <section className="lg:col-span-12">
-            <div className="rounded-3xl bg-white p-8 text-center shadow-sm ring-1 ring-slate-200">
-              <p className="text-slate-500">Carregando dados...</p>
-            </div>
-          </section>
-        ) : (
-          <>
-            <ProdutoTable
-              produtos={produtos}
-              busca={busca}
-              filtroStatus={filtroStatus}
-              onBuscaChange={setBusca}
-              onFiltroStatusChange={setFiltroStatus}
-              onEditar={(produto) => {
-                setProdutoEdicao(produto);
-                formRef.current?.scrollIntoView({
-                  behavior: "smooth",
-                  block: "start",
-                });
-              }}
-              onExcluir={handleExcluirProduto}
-            />
-
-            <aside className="space-y-6 lg:col-span-4">
-              <div ref={formRef}>
-                <ProdutoForm
-                  produtoEdicao={produtoEdicao}
-                  onSubmit={handleSalvarProduto}
-                  onCancelar={() => setProdutoEdicao(null)}
+          {loading ? (
+            <Grid item xs={12}>
+              <Paper variant="outlined" sx={{ p: 4, textAlign: "center" }} role="status" aria-live="polite">
+                <Typography color="text.secondary">Carregando dados...</Typography>
+              </Paper>
+            </Grid>
+          ) : (
+            <>
+              <Grid item xs={12} lg={8}>
+                <ProdutoTable
+                  produtos={produtos}
+                  busca={busca}
+                  filtroStatus={filtroStatus}
+                  onBuscaChange={setBusca}
+                  onFiltroStatusChange={setFiltroStatus}
+                  onEditar={(produto) => {
+                    setProdutoEdicao(produto);
+                    formRef.current?.scrollIntoView({
+                      behavior: "smooth",
+                      block: "start",
+                    });
+                  }}
+                  onExcluir={handleExcluirProduto}
                 />
-              </div>
+              </Grid>
 
-              <MovimentacaoForm
-                produtos={produtos}
-                onSubmit={handleSalvarMovimentacao}
-              />
+              <Grid item xs={12} lg={4}>
+                <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                  <div ref={formRef}>
+                    <ProdutoForm
+                      produtoEdicao={produtoEdicao}
+                      onSubmit={handleSalvarProduto}
+                      onCancelar={() => setProdutoEdicao(null)}
+                    />
+                  </div>
 
-              <AlertasEstoque produtos={produtosParaAlerta} />
+                  <MovimentacaoForm produtos={produtos} onSubmit={handleSalvarMovimentacao} />
 
-              <UltimasMovimentacoes movimentacoes={movimentacoes} />
-            </aside>
-          </>
-        )}
-      </main>
-    </div>
+                  <AlertasEstoque produtos={produtosParaAlerta} />
+
+                  <UltimasMovimentacoes movimentacoes={movimentacoes} />
+                </Box>
+              </Grid>
+            </>
+          )}
+        </Grid>
+      </Container>
+    </Box>
   );
 }

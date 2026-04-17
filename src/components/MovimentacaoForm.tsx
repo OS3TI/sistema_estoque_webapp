@@ -1,5 +1,9 @@
 import { useState } from "react";
+import { Paper, Typography, Stack, Grid } from "@mui/material";
 import type { MovimentacaoPayload, Produto } from "../types/estoque";
+import { Button } from "./ui/Button";
+import { Input } from "./ui/Input";
+import { Select } from "./ui/Select";
 
 interface MovimentacaoFormProps {
   produtos: Produto[];
@@ -26,9 +30,7 @@ export default function MovimentacaoForm({
     setForm((prev) => ({
       ...prev,
       [name]:
-        name === "produto" || name === "quantidade"
-          ? Number(value)
-          : value,
+        name === "produto" || name === "quantidade" ? Number(value) : value,
     }));
   }
 
@@ -55,19 +57,21 @@ export default function MovimentacaoForm({
   }
 
   return (
-    <div className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-      <h3 className="text-lg font-semibold">Nova movimentação</h3>
-      <p className="mt-1 text-sm text-slate-500">
+    <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }} aria-busy={salvando}>
+      <Typography variant="h6" sx={{ fontWeight: 600 }}>
+        Nova movimentação
+      </Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
         Registrar entrada e saída de produtos
-      </p>
+      </Typography>
 
-      <form onSubmit={handleSubmit} className="mt-4 space-y-3">
-        <select
+      <Stack component="form" onSubmit={handleSubmit} spacing={2} sx={{ mt: 2 }}>
+        <Select
           name="produto"
           value={form.produto}
           onChange={handleChange}
-          className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none"
           required
+          disabled={salvando}
         >
           <option value={0}>Selecione o produto</option>
           {produtos.map((produto) => (
@@ -75,47 +79,41 @@ export default function MovimentacaoForm({
               {produto.nome}
             </option>
           ))}
-        </select>
+        </Select>
 
-        <div className="grid grid-cols-2 gap-3">
-          <select
-            name="tipo"
-            value={form.tipo}
-            onChange={handleChange}
-            className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none"
-          >
-            <option value="entrada">Entrada</option>
-            <option value="saida">Saída</option>
-          </select>
+        <Grid container spacing={2}>
+          <Grid item xs={12} sm={6}>
+            <Select name="tipo" value={form.tipo} onChange={handleChange} disabled={salvando}>
+              <option value="entrada">Entrada</option>
+              <option value="saida">Saída</option>
+            </Select>
+          </Grid>
+          <Grid item xs={12} sm={6}>
+            <Input
+              name="quantidade"
+              type="number"
+              min={1}
+              value={form.quantidade}
+              onChange={handleChange}
+              placeholder="Qtd"
+              required
+              disabled={salvando}
+            />
+          </Grid>
+        </Grid>
 
-          <input
-            name="quantidade"
-            type="number"
-            min={1}
-            value={form.quantidade}
-            onChange={handleChange}
-            placeholder="Qtd"
-            className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none"
-            required
-          />
-        </div>
-
-        <input
+        <Input
           name="observacao"
           value={form.observacao ?? ""}
           onChange={handleChange}
           placeholder="Observação"
-          className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none"
+          disabled={salvando}
         />
 
-        <button
-          type="submit"
-          disabled={salvando}
-          className="w-full rounded-2xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
-        >
+        <Button type="submit" loading={salvando} fullWidth>
           {salvando ? "Salvando..." : "Salvar movimentação"}
-        </button>
-      </form>
-    </div>
+        </Button>
+      </Stack>
+    </Paper>
   );
 }

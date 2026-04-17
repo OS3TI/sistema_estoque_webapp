@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
+import { Paper, Typography, Stack, Grid } from "@mui/material";
 import type { Produto, ProdutoPayload } from "../types/estoque";
+import { Button } from "./ui/Button";
+import { Input } from "./ui/Input";
 
 interface ProdutoFormProps {
   produtoEdicao: Produto | null;
@@ -39,17 +42,13 @@ export default function ProdutoForm({
     });
   }, [produtoEdicao]);
 
-  function handleChange(
-    e: React.ChangeEvent<HTMLInputElement>
-  ) {
+  function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
     const { name, value } = e.target;
 
     setForm((prev) => ({
       ...prev,
       [name]:
-        name === "quantidade_estoque" || name === "estoque_minimo"
-          ? Number(value)
-          : value,
+        name === "quantidade_estoque" || name === "estoque_minimo" ? Number(value) : value,
     }));
   }
 
@@ -65,77 +64,72 @@ export default function ProdutoForm({
   }
 
   return (
-    <div className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-      <h3 className="text-lg font-semibold">
+    <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }} aria-busy={salvando}>
+      <Typography variant="h6" sx={{ fontWeight: 600 }}>
         {produtoEdicao ? "Editar produto" : "Cadastrar produto"}
-      </h3>
-      <p className="mt-1 text-sm text-slate-500">
+      </Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
         Preencha os dados do produto
-      </p>
+      </Typography>
 
-      <form onSubmit={handleSubmit} className="mt-4 space-y-3">
-        <input
+      <Stack component="form" onSubmit={handleSubmit} spacing={2} sx={{ mt: 2 }}>
+        <Input
           name="nome"
           value={form.nome}
           onChange={handleChange}
           placeholder="Nome do produto"
-          className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none"
           required
+          disabled={salvando}
         />
 
-        <input
+        <Input
           name="sku"
           value={form.sku}
           onChange={handleChange}
           placeholder="SKU"
-          className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none"
           required
+          disabled={salvando}
         />
 
-        <div className="grid grid-cols-2 gap-3">
-          <input
-            name="quantidade_estoque"
-            type="number"
-            min={0}
-            value={form.quantidade_estoque}
-            onChange={handleChange}
-            placeholder="Qtd em estoque"
-            className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none"
-            required
-          />
+        <Grid container spacing={2}>
+          <Grid item xs={12} sm={6}>
+            <Input
+              name="quantidade_estoque"
+              type="number"
+              min={0}
+              value={form.quantidade_estoque}
+              onChange={handleChange}
+              placeholder="Qtd em estoque"
+              required
+              disabled={salvando}
+            />
+          </Grid>
+          <Grid item xs={12} sm={6}>
+            <Input
+              name="estoque_minimo"
+              type="number"
+              min={0}
+              value={form.estoque_minimo}
+              onChange={handleChange}
+              placeholder="Estoque mínimo"
+              required
+              disabled={salvando}
+            />
+          </Grid>
+        </Grid>
 
-          <input
-            name="estoque_minimo"
-            type="number"
-            min={0}
-            value={form.estoque_minimo}
-            onChange={handleChange}
-            placeholder="Estoque mínimo"
-            className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none"
-            required
-          />
-        </div>
-
-        <div className="flex gap-2">
-          <button
-            type="submit"
-            disabled={salvando}
-            className="w-full rounded-2xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
-          >
+        <Stack direction="row" spacing={1}>
+          <Button type="submit" loading={salvando} fullWidth>
             {salvando ? "Salvando..." : produtoEdicao ? "Atualizar produto" : "Salvar produto"}
-          </button>
+          </Button>
 
           {produtoEdicao && (
-            <button
-              type="button"
-              onClick={onCancelar}
-              className="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700"
-            >
+            <Button type="button" onClick={onCancelar} variant="secondary" color="inherit">
               Cancelar
-            </button>
+            </Button>
           )}
-        </div>
-      </form>
-    </div>
+        </Stack>
+      </Stack>
+    </Paper>
   );
 }

@@ -1,3 +1,4 @@
+import { Paper, Box, Typography, Chip, Alert } from "@mui/material";
 import type { Produto } from "../types/estoque";
 
 interface AlertasEstoqueProps {
@@ -8,34 +9,38 @@ export default function AlertasEstoque({ produtos }: AlertasEstoqueProps) {
   const alertas = produtos.filter((produto) => produto.estoque_baixo);
 
   return (
-    <div className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-      <div className="mb-4 flex items-center justify-between">
-        <div>
-          <h3 className="text-lg font-semibold">Alertas</h3>
-          <p className="text-sm text-slate-500">Produtos abaixo do mínimo</p>
-        </div>
+    <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }}>
+      <Box sx={{ mb: 2, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <Box>
+          <Typography variant="h6" component="h3" sx={{ fontWeight: 600 }}>
+            Alertas
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            Produtos abaixo do mínimo
+          </Typography>
+        </Box>
 
-        <span className="rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">
-          {alertas.length} alertas
-        </span>
-      </div>
+        <Chip label={`${alertas.length} alertas`} color="error" variant="outlined" aria-live="polite" />
+      </Box>
 
-      <div className="space-y-3">
+      <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
         {alertas.length === 0 && (
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-            <p className="text-sm text-slate-600">Nenhum alerta no momento.</p>
-          </div>
+          <Alert severity="info" variant="outlined">
+            Nenhum alerta no momento.
+          </Alert>
         )}
 
         {alertas.map((produto) => (
-          <div key={produto.id} className="rounded-2xl border border-red-200 bg-red-50 p-4">
-            <p className="font-medium text-red-800">{produto.nome}</p>
-            <p className="mt-1 text-sm text-red-700">
+          <Paper key={produto.id} variant="outlined" sx={{ p: 2, borderColor: "error.light", bgcolor: "error.lighter" as any }}>
+            <Typography variant="subtitle2" color="error.main" sx={{ fontWeight: 600 }}>
+              {produto.nome}
+            </Typography>
+            <Typography variant="body2" color="error.main" sx={{ mt: 0.5 }}>
               Estoque atual: {produto.quantidade_estoque} • Mínimo: {produto.estoque_minimo}
-            </p>
-          </div>
+            </Typography>
+          </Paper>
         ))}
-      </div>
-    </div>
+      </Box>
+    </Paper>
   );
 }

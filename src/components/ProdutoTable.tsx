@@ -1,6 +1,8 @@
+import { Paper, Stack, Typography, Table, TableHead, TableRow, TableCell, TableBody, Chip, TableContainer, Box } from "@mui/material";
 import type { Produto } from "../types/estoque";
-import { Button } from "../components/ui/Button";
-
+import { Button } from "./ui/Button";
+import { Input } from "./ui/Input";
+import { Select } from "./ui/Select";
 
 interface ProdutoTableProps {
   produtos: Produto[];
@@ -10,12 +12,6 @@ interface ProdutoTableProps {
   onFiltroStatusChange: (value: "todos" | "normal" | "baixo") => void;
   onEditar: (produto: Produto) => void;
   onExcluir: (produtoId: number) => Promise<void>;
-}
-
-function badgeClass(estoqueBaixo: boolean) {
-  return estoqueBaixo
-    ? "bg-red-100 text-red-700 border border-red-200"
-    : "bg-emerald-100 text-emerald-700 border border-emerald-200";
 }
 
 export default function ProdutoTable({
@@ -28,90 +24,88 @@ export default function ProdutoTable({
   onExcluir,
 }: ProdutoTableProps) {
   return (
-    <section className="lg:col-span-8">
-      <div className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-        <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h3 className="text-lg font-semibold">Produtos</h3>
-            <p className="text-sm text-slate-500">
+    <Box sx={{ gridColumn: { lg: "span 8" } }}>
+      <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }}>
+        <Stack direction={{ xs: "column", md: "row" }} spacing={2} alignItems={{ md: "center" }} justifyContent="space-between" sx={{ mb: 2 }}>
+          <Box>
+            <Typography variant="h6" sx={{ fontWeight: 600 }}>
+              Produtos
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
               Busca, listagem e controle de estoque
-            </p>
-          </div>
+            </Typography>
+          </Box>
 
-          <div className="flex flex-col gap-3 md:flex-row">
-            <input
-              type="text"
+          <Stack direction={{ xs: "column", md: "row" }} spacing={2}>
+            <Input
               value={busca}
-              onChange={(e) => onBuscaChange(e.target.value)}
+              onChange={(e) => onBuscaChange((e.target as HTMLInputElement).value)}
               placeholder="Buscar por nome..."
-              className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none transition focus:border-slate-400 md:w-72"
             />
-
-            <select
+            <Select
               value={filtroStatus}
-              onChange={(e) =>
-                onFiltroStatusChange(e.target.value as "todos" | "normal" | "baixo")
-              }
-              className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none"
+              onChange={(e) => onFiltroStatusChange((e.target as HTMLSelectElement).value as "todos" | "normal" | "baixo")}
             >
               <option value="todos">Todos</option>
               <option value="normal">Estoque normal</option>
               <option value="baixo">Estoque baixo</option>
-            </select>
-          </div>
-        </div>
+            </Select>
+          </Stack>
+        </Stack>
 
-        <div className="overflow-hidden rounded-2xl border border-slate-200">
-          <table className="w-full text-left">
-            <thead className="bg-slate-50 text-sm text-slate-500">
-              <tr>
-                <th className="px-4 py-3 font-medium">Produto</th>
-                <th className="px-4 py-3 font-medium">SKU</th>
-                <th className="px-4 py-3 font-medium">Estoque</th>
-                <th className="px-4 py-3 font-medium">Mínimo</th>
-                <th className="px-4 py-3 font-medium">Status</th>
-                <th className="px-4 py-3 font-medium text-right">Ações</th>
-              </tr>
-            </thead>
-
-            <tbody>
+        <TableContainer>
+          <Table size="small">
+            <TableHead>
+              <TableRow>
+                <TableCell>Produto</TableCell>
+                <TableCell>SKU</TableCell>
+                <TableCell>Estoque</TableCell>
+                <TableCell>Mínimo</TableCell>
+                <TableCell>Status</TableCell>
+                <TableCell align="right">Ações</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
               {produtos.length === 0 && (
-                <tr>
-                  <td colSpan={6} className="px-4 py-6 text-center text-sm text-slate-500">
-                    Nenhum produto encontrado.
-                  </td>
-                </tr>
+                <TableRow>
+                  <TableCell colSpan={6} align="center">
+                    <Typography variant="body2" color="text.secondary">
+                      Nenhum produto encontrado.
+                    </Typography>
+                  </TableCell>
+                </TableRow>
               )}
 
               {produtos.map((produto) => (
-                <tr key={produto.id} className="border-t border-slate-200 text-sm">
-                  <td className="px-4 py-3 font-medium">{produto.nome}</td>
-                  <td className="px-4 py-3 text-slate-600">{produto.sku}</td>
-                  <td className="px-4 py-3">{produto.quantidade_estoque}</td>
-                  <td className="px-4 py-3">{produto.estoque_minimo}</td>
-                  <td className="px-4 py-3">
-                    <span
-                      className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${badgeClass(produto.estoque_baixo)}`}
-                    >
-                      {produto.estoque_baixo ? "Estoque baixo" : "Normal"}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-right">
-                    <div className="flex justify-end gap-2">
-                      <Button variant="outline" size="sm" onClick={() => onEditar(produto)}>
+                <TableRow key={produto.id} hover>
+                  <TableCell sx={{ fontWeight: 600 }}>{produto.nome}</TableCell>
+                  <TableCell color="text.secondary">{produto.sku}</TableCell>
+                  <TableCell>{produto.quantidade_estoque}</TableCell>
+                  <TableCell>{produto.estoque_minimo}</TableCell>
+                  <TableCell>
+                    <Chip
+                      label={produto.estoque_baixo ? "Estoque baixo" : "Normal"}
+                      color={produto.estoque_baixo ? "error" : "success"}
+                      variant="outlined"
+                      size="small"
+                    />
+                  </TableCell>
+                  <TableCell align="right">
+                    <Stack direction="row" spacing={1} justifyContent="flex-end">
+                      <Button variant="secondary" size="sm" onClick={() => onEditar(produto)}>
                         Editar
                       </Button>
-                      <Button variant="danger" size="sm" onClick={() => onExcluir(produto.id)}>
+                      <Button variant="ghost" color="error" size="sm" onClick={() => onExcluir(produto.id)}>
                         Excluir
                       </Button>
-                    </div>
-                  </td>
-                </tr>
+                    </Stack>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
+            </TableBody>
+          </Table>
+        </TableContainer>
+      </Paper>
+    </Box>
   );
 }
